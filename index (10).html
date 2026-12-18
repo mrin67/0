@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#ffffff"><title>NOAH room — Private Access</title>
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header class="top"><span id="siteNameTop">NOAH room</span><span class="lang">ENGLISH ▾</span></header>
+<main class="shell">
+  <section class="login-card" id="loginCard">
+    <div class="brand-mark" id="brandMark">N</div>
+    <h1 id="brandTitle">NOAH room</h1>
+    <p class="sub">Private Access Portal</p>
+    <form id="loginForm">
+      <label class="sr-only" for="username">Username or email</label>
+      <input id="username" name="username" autocomplete="username" placeholder="Username, email or phone number" required maxlength="120">
+      <div class="password-wrap">
+        <label class="sr-only" for="password">Password</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Password" required maxlength="200">
+        <button class="show" type="button" id="togglePassword" aria-label="Show password">Show</button>
+      </div>
+      <button class="primary" type="submit" id="loginButton">Log in</button>
+      <p class="message" id="loginMessage" role="status"></p>
+    </form>
+    <a class="link" href="#" id="forgot">Forgot password?</a>
+    <div class="or"><span></span><b>OR</b><span></span></div>
+    <button class="social" type="button" id="socialButton"><span class="social-icon">f</span> Continue with Facebook</button>
+    <p class="signup">Don't have an account? <a href="#" id="signup">Sign up</a></p>
+    <aside class="warning"><strong>PRIVATE WEBSITE — RESTRICTED ACCESS</strong><p id="notice">Unauthorized access attempts are monitored and recorded. Do not attempt to access without permission.</p></aside>
+    <a class="admin-link" href="/?admin=1">Administrator access</a>
+  </section>
+  <section class="admin-card hidden" id="adminLogin">
+    <div class="admin-head"><div class="mini-mark">N</div><div><h2>NOAH room</h2><p>Administrator sign in</p></div></div>
+    <form id="adminForm"><input id="adminUser" placeholder="Admin username" autocomplete="username" required><input id="adminPass" type="password" placeholder="Admin password" autocomplete="current-password" required><button class="primary" type="submit">Open dashboard</button><p class="message" id="adminMessage"></p></form>
+    <a class="link" href="/">Back to login</a>
+  </section>
+  <section class="dashboard hidden" id="dashboard">
+    <div class="dash-top"><div><p class="eyebrow">PRIVATE CONTROL PANEL</p><h1>Admin dashboard</h1></div><button class="secondary" id="logout">Log out</button></div>
+    <div class="stats"><article><span>Total attempts</span><b id="total">0</b></article><article><span>Failed attempts</span><b id="failed">0</b></article><article><span>Successful</span><b id="success">0</b></article></div>
+    <nav class="tabs"><button class="tab active" data-tab="activity">Login activity</button><button class="tab" data-tab="customize">Customize</button></nav>
+    <section id="activityPanel" class="panel"><div class="panel-title"><div><h2>Recent attempts</h2><p>Passwords are never recorded or displayed.</p></div><button class="secondary" id="refresh">Refresh</button></div>
+      <div class="table-wrap"><table><thead><tr><th>Username</th><th>Date & time</th><th>IP</th><th>Status</th></tr></thead><tbody id="attemptRows"><tr><td colspan="4">Loading…</td></tr></tbody></table></div>
+    </section>
+    <section id="customizePanel" class="panel hidden"><h2>Login page appearance</h2><p>Changes are saved to the server.</p>
+      <form id="settingsForm" class="settings-form">
+        <label>Site name<input id="setSiteName" maxlength="80"></label>
+        <label>Logo text<input id="setLogo" maxlength="8"></label>
+        <label>Accent color<input id="setAccent" type="color"></label>
+        <label>Privacy notice<textarea id="setNotice" maxlength="300" rows="3"></textarea></label>
+        <button class="primary" type="submit">Save appearance</button><p class="message" id="settingsMessage"></p>
+      </form>
+    </section>
+  </section>
+</main>
+<footer>© <span id="year"></span> NOAH room · Private access</footer>
+<script src="/app.js" defer></script>
+</body></html>
