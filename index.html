@@ -1,4 +1,44 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+(function(){
+const URL_='https://loqasztjkmzsbwtytkos.supabase.co',KEY='sb_publishable_2Uw2VUWdWYQ7N-jotQf_bw_WB82dPyP';
+let sb,pending=null,cancelled=0;const subs={};
+function show(t){let d=document.getElementById('dberr');if(!d){d=document.createElement('div');d.id='dberr';d.style.cssText='position:fixed;top:0;left:0;right:0;z-index:2147483646;background:#b00020;color:#fff;padding:10px;font:14px sans-serif;direction:ltr';document.body.appendChild(d)}d.textContent='DB v2: '+t}
+async function need(){
+ if((await sb.auth.getSession()).data.session)return;
+ if(Date.now()-cancelled<5000)throw Error('لم يتم تسجيل الدخول');
+ pending=pending||login().finally(()=>pending=null);await pending;
+}
+const chk=r=>{if(r.error)throw r.error;return r.data};
+const snap=(id,d)=>({id,exists:d!==undefined,data:()=>d});
+async function all(c){let out=[];for(let f=0;;f+=1000){const r=chk(await sb.from('docs').select('id,data').eq('collection',c).order('id').range(f,f+999));out=out.concat(r);if(r.length<1000)return out}}
+async function emit(c){for(const s of subs[c]||[]){const n=s.n=(s.n||0)+1;try{const r=await all(c);if(n===s.n)s.cb({docs:r.map(x=>snap(x.id,x.data))})}catch(e){show((e.code||'')+' '+e.message);s.err&&s.err(e)}}}
+const doc=(c,id)=>({
+ get:async()=>{const r=chk(await sb.from('docs').select('data').eq('collection',c).eq('id',id).maybeSingle());return snap(id,r?r.data:undefined)},
+ set:async d=>{await need();chk(await sb.from('docs').upsert({collection:c,id,data:d}));emit(c)},
+ delete:async()=>{await need();const r=chk(await sb.from('docs').delete().eq('collection',c).eq('id',id).select('id'));emit(c);return r}
+});
+const col=c=>{const q={doc:id=>doc(c,id),limit:()=>q,onSnapshot:(cb,err)=>{(subs[c]=subs[c]||[]).push({cb,err});emit(c)}};return q};
+const db={collection:col,doc:p=>{const i=p.indexOf('/');return doc(p.slice(0,i),p.slice(i+1))}};
+function login(){return new Promise((ok,no)=>{
+ const o=document.createElement('div');o.dir='rtl';
+ o.style.cssText='position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:#0b1020;color:#fff;font-family:sans-serif';
+ o.innerHTML='<form style="display:grid;gap:12px;width:min(320px,86vw)"><h2>تسجيل الدخول</h2><input type="email" placeholder="البريد الإلكتروني" required><input type="password" placeholder="كلمة المرور" required><button>دخول</button><button type="button" class="x">إلغاء</button><p></p></form>';
+ o.querySelectorAll('input,button').forEach(e=>e.style.cssText='padding:12px;border-radius:10px;border:0;font-size:16px');
+ document.body.appendChild(o);
+ o.querySelector('.x').onclick=()=>{o.remove();cancelled=Date.now();no(Error('لم يتم تسجيل الدخول'))};
+ o.firstChild.onsubmit=async e=>{e.preventDefault();const[m,p]=o.querySelectorAll('input');const r=await sb.auth.signInWithPassword({email:m.value,password:p.value});
+  if(r.error)o.querySelector('p').textContent='تعذّر الدخول: '+r.error.message;else{o.remove();Object.keys(subs).forEach(emit);ok()}};
+})}
+window.SBdb=async()=>{
+ if(!window.supabase){show('library not loaded');return null}
+ sb=window.supabase.createClient(URL_,KEY);
+ sb.channel('docs').on('postgres_changes',{event:'*',schema:'public',table:'docs'},()=>Object.keys(subs).forEach(emit)).subscribe();
+ return db;
+};
+})();
+</script>
+</head><body>
 <script>document.body.className="opening"</script>
 <title>NOUH &amp; NOUFEL — SPICE HOUSE</title>
 <script>document.documentElement.dir='rtl';document.documentElement.lang='ar'</script>
@@ -605,7 +645,7 @@ const dm=d=>d.slice(8)+'/'+d.slice(5,7);
 let S={},REAL={},col=null,AS=null,SM=null,DIC=null,tab='home',un=false,ready=false,anim=true,rq=0,DEMO='off';
 const PWH='580414e490629a607b23f71fed4ebcb8f3557e3ddf73e23afee1d4761ddb1049';
 const sha=async s=>{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')};
-const needPw=()=>!un&&DEMO==='off';
+const needPw=()=>false;
 let UNDO=null;
 function toastU(t){const e=$('#toast');e.innerHTML=E(t)+' · <b data-undo="1" style="color:#3b36b8;text-decoration:underline;cursor:pointer">تراجع</b>';e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>{e.hidden=true;UNDO=null},7000)}
 document.addEventListener('click',e=>{if(!e.target.closest('[data-undo]')||!UNDO)return;const u=UNDO;UNDO=null;$('#toast').hidden=true;commit(u.map(([id,d])=>[id,d===undefined?null:d]),true).then(()=>toast('تم التراجع')).catch(x=>toast(x.message))});
@@ -1096,7 +1136,7 @@ try{if(localStorage.getItem('nn_det')==='1')document.body.classList.add('det')}c
 paint(0);setOrb('idle');draw();musUi();
 const U=n=>{try{return Promise.resolve(window.claude&&window.claude.use?window.claude.use(n):null).catch(()=>null)}catch(e){return Promise.resolve(null)}};
 const autoDemo=()=>{if(!col&&DEMO==='off'){DEMO='auto';S=demoData()}ready=true;render()};
-U('db').then(db=>{if(!db){autoDemo();return}
+window.SBdb().then(db=>{if(!db){autoDemo();return}
  col=db.collection('d');window.OMEGA?OMEGA.attach(db):(window.__omdb=db);
  col.onSnapshot(s=>{ready=true;REAL={};s.docs.forEach(d=>REAL[d.id]=d.data());if(DEMO==='auto')DEMO='off';if(DEMO==='off')S=REAL;render();try{window.OMEGA&&OMEGA.refresh()}catch(e){}},()=>{autoDemo()})});
 setTimeout(()=>{if(!ready)autoDemo()},8000);
